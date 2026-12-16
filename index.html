@@ -476,8 +476,11 @@ footer nav a{color:inherit;text-decoration:none}footer nav a:hover{color:var(--c
     var btn=f.querySelector('button[type=submit],button:not([type])'),nome=f.nome.value.trim();
     if(btn){btn.disabled=true;btn.dataset.txt=btn.textContent;btn.textContent='Enviando…';}
     ok.hidden=false;ok.textContent='Enviando sua ideia…';
+    var ctrl=window.AbortController?new AbortController():null,
+        lento=setTimeout(function(){ok.textContent='Ainda enviando… o servidor está demorando um pouco.';},8000),
+        corte=setTimeout(function(){if(ctrl)ctrl.abort();},25000);
     fetch('https://formsubmit.co/ajax/tech.zarpa@gmail.com',{
-      method:'POST',
+      method:'POST',signal:ctrl?ctrl.signal:undefined,
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({
         _subject:'Nova ideia pelo site: '+nome,
@@ -492,9 +495,9 @@ footer nav a{color:inherit;text-decoration:none}footer nav a:hover{color:var(--c
     .then(function(){
       ok.textContent='Recebemos, '+nome.split(' ')[0]+'! Sua ideia já está com a gente. A gente responde em até 48 horas.';
       f.reset();
-    }).catch(function(){
-      ok.textContent='Não conseguimos enviar agora. Tente de novo ou mande sua ideia para tech.zarpa@gmail.com.';
-    }).finally(function(){if(btn){btn.disabled=false;btn.textContent=btn.dataset.txt;}});
+    }).catch(function(err){
+      ok.textContent=(err&&err.name==='AbortError'?'O envio demorou demais e foi cancelado. ':'Não conseguimos enviar agora. ')+'Tente de novo em instantes ou mande sua ideia direto para tech.zarpa@gmail.com.';
+    }).finally(function(){clearTimeout(lento);clearTimeout(corte);if(btn){btn.disabled=false;btn.textContent=btn.dataset.txt;}});
   });
 })();
 </script>
