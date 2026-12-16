@@ -18,7 +18,7 @@
 
 ## Dados
 - Site: https://zarpa.tech/
-- Contato: contato@zarpa.tech
+- Contato: tech.zarpa@gmail.com
 - Instagram: https://www.instagram.com/zarpa.tech/
 - Fundador: Rogério Alves de Barros
 - Idioma de atendimento: português (Brasil)
