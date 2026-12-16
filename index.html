@@ -419,7 +419,8 @@ footer nav a{color:inherit;text-decoration:none}footer nav a:hover{color:var(--c
         <label for="zap">WhatsApp (opcional)<input id="zap" name="zap" type="tel" autocomplete="tel"></label>
         <label for="ideia">Qual é a sua ideia?<textarea id="ideia" name="ideia" required placeholder="Ex.: um app para pequenos restaurantes do bairro receberem pedidos sem pagar taxa de marketplace."></textarea></label>
         <button class="btn btn-sinal" type="submit">Contar minha ideia</button>
-        <div class="ok" id="ok" hidden></div>
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <div class="ok" id="ok" hidden role="status" aria-live="polite"></div>
       </form>
     </div>
   </section>
@@ -471,8 +472,29 @@ footer nav a{color:inherit;text-decoration:none}footer nav a:hover{color:var(--c
     if(!f.nome.value.trim()||!f.mail.value.includes('@')||!f.ideia.value.trim()){
       ok.hidden=false;ok.textContent='Preencha nome, um e-mail válido e a sua ideia para continuar.';return;
     }
-    ok.hidden=false;
-    ok.textContent='Obrigado, '+f.nome.value.trim().split(' ')[0]+'. Este formulário ainda é uma prévia e não envia mensagens. Por enquanto, mande sua ideia para tech.zarpa@gmail.com.';
+    if(f._honey.value)return;
+    var btn=f.querySelector('button[type=submit],button:not([type])'),nome=f.nome.value.trim();
+    if(btn){btn.disabled=true;btn.dataset.txt=btn.textContent;btn.textContent='Enviando…';}
+    ok.hidden=false;ok.textContent='Enviando sua ideia…';
+    fetch('https://formsubmit.co/ajax/tech.zarpa@gmail.com',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        _subject:'Nova ideia pelo site: '+nome,
+        _template:'table',
+        _replyto:f.mail.value.trim(),
+        Nome:nome,
+        'E-mail':f.mail.value.trim(),
+        WhatsApp:f.zap.value.trim()||'(não informado)',
+        Ideia:f.ideia.value.trim()
+      })
+    }).then(function(r){return r.json().then(function(d){if(!r.ok||String(d.success)!=='true')throw d;});})
+    .then(function(){
+      ok.textContent='Recebemos, '+nome.split(' ')[0]+'! Sua ideia já está com a gente. A gente responde em até 48 horas.';
+      f.reset();
+    }).catch(function(){
+      ok.textContent='Não conseguimos enviar agora. Tente de novo ou mande sua ideia para tech.zarpa@gmail.com.';
+    }).finally(function(){if(btn){btn.disabled=false;btn.textContent=btn.dataset.txt;}});
   });
 })();
 </script>
